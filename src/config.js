@@ -15,7 +15,14 @@ export const config = {
 
   // Google Drive
   driveFolderId: required("DRIVE_FOLDER_ID"),
-  googleServiceAccountJson: required("GOOGLE_SERVICE_ACCOUNT_JSON"),
+  // Variante A (empfohlen für private Gmail-Konten): OAuth als der Nutzer selbst.
+  // Hintergrund: Service Accounts haben seit 2025 keinen eigenen Drive-Speicher
+  // mehr und können in "Meine Ablage" keine Dateien anlegen (storageQuotaExceeded).
+  googleOauthClientId: process.env.GOOGLE_OAUTH_CLIENT_ID || "",
+  googleOauthClientSecret: process.env.GOOGLE_OAUTH_CLIENT_SECRET || "",
+  googleOauthRefreshToken: process.env.GOOGLE_OAUTH_REFRESH_TOKEN || "",
+  // Variante B (nur Workspace mit Shared Drives): Service Account.
+  googleServiceAccountJson: process.env.GOOGLE_SERVICE_ACCOUNT_JSON || "",
 
   // Pipeline-Tuning
   maxCandidates: parseInt(process.env.MAX_CANDIDATES || "6", 10),   // wie viele Kandidaten der Scout liefert

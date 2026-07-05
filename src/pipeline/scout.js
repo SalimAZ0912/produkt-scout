@@ -19,7 +19,8 @@ Kriterien für gute Dropshipping-Kandidaten:
 - Impulskauf-tauglich, erklärbar in einem 15-Sekunden-Video
 - Zielverkaufspreis grob 15–80 €
 - Kein reines Saison-Produkt, das in 2 Wochen tot ist
-- Keine Marken-/Lizenzprodukte (Abmahnrisiko), keine Elektronik mit Zertifizierungspflicht-Risiko (CE/Funk), keine Kosmetik/Supplements
+- Keine Marken-/Lizenzprodukte (Abmahnrisiko), keine Kosmetik/Supplements
+- Elektronik ist erlaubt, WENN es dafür etablierte White-Label-/Private-Label-Hersteller mit CE-Kennzeichnung gibt (z.B. auf Alibaba); vermerke das im trend_signal
 
 Liefere GENAU ${config.maxCandidates} Kandidaten.
 

@@ -3,3 +3,4 @@ node_modules/
 out/
 service-account*.json
 produkt-scout-*.json
+.DS_Store

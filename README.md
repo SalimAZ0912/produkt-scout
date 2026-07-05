@@ -30,18 +30,24 @@ Wichtig fürs Erwartungsmanagement: Alle Zahlen sind Recherche-/Schätzwerte. De
 1. [console.anthropic.com](https://console.anthropic.com) → API Keys → Key erstellen.
 2. In den Organisations-Settings der Console die **Websuche aktivieren** (ohne das schlägt der Scout fehl).
 
-### 2. Google Drive Service Account
+### 2. Google Drive (OAuth als dein Konto)
+
+> Hinweis: Der frühere Service-Account-Weg funktioniert nur noch mit Google
+> Workspace (Shared Drives). Service Accounts haben seit 2025 keinen eigenen
+> Drive-Speicher mehr und können in "Meine Ablage" nichts anlegen.
 
 1. [console.cloud.google.com](https://console.cloud.google.com) → neues Projekt (z.B. `produkt-scout`).
 2. **APIs & Dienste → Bibliothek → "Google Drive API" aktivieren.**
-3. **IAM & Verwaltung → Dienstkonten → Dienstkonto erstellen** (Name egal, keine Rollen nötig).
-4. Im Dienstkonto: **Schlüssel → Schlüssel hinzufügen → JSON** → Datei herunterladen.
-5. In Google Drive einen Ordner anlegen (z.B. `Produkt-Dossiers`) und ihn mit der **E-Mail-Adresse des Dienstkontos** (steht im JSON unter `client_email`) als **Bearbeiter** teilen.
-6. Die **Ordner-ID** aus der URL kopieren: `drive.google.com/drive/folders/<ORDNER_ID>`.
-7. Den JSON-Key als Base64 kodieren (robuster für Env-Vars):
+3. **Google Auth Platform** konfigurieren (App-Name, External) und dich selbst
+   unter **Audience → Test users** eintragen.
+4. **Clients → Create client → Desktop app** → Client-ID und Secret in die `.env`
+   (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`).
+5. In Google Drive einen Ordner anlegen und die **Ordner-ID** aus der URL in die
+   `.env` (`DRIVE_FOLDER_ID`) kopieren: `drive.google.com/drive/folders/<ORDNER_ID>`.
+6. Einmalig den Refresh-Token holen (öffnet den Browser, trägt den Token
+   automatisch in die `.env` ein):
    ```bash
-   base64 -w0 service-account.json      # Linux
-   base64 -i service-account.json      # macOS
+   node scripts/get-refresh-token.mjs
    ```
 
 ### 3. Lokal testen
@@ -59,7 +65,7 @@ Ein Run dauert je nach Recherche-Tiefe 3–10 Minuten.
 
 1. Repo zu GitHub pushen.
 2. [railway.app](https://railway.app) → New Project → Deploy from GitHub Repo.
-3. Unter **Variables** eintragen: `ANTHROPIC_API_KEY`, `DRIVE_FOLDER_ID`, `GOOGLE_SERVICE_ACCOUNT_JSON` (den Base64-String).
+3. Unter **Variables** eintragen: `ANTHROPIC_API_KEY`, `DRIVE_FOLDER_ID`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REFRESH_TOKEN` sowie gewünschte Tuning-Vars (z.B. `MAX_DOSSIERS`, `SCOUT_MAX_SEARCHES`, `ANALYST_MAX_SEARCHES`).
 4. Der Cron-Schedule kommt aus der `railway.json`: `0 5 * * *` = **05:00 UTC = 07:00 deutscher Sommerzeit** (im Winter 06:00 – bei Bedarf im Railway-Dashboard unter Settings → Cron Schedule anpassen).
 5. Deployen. Der Service läuft einmal durch, lädt das Doc hoch und beendet sich – bis zum nächsten Cron-Trigger.
 
